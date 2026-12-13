@@ -1,0 +1,48 @@
+{
+  "name": "@nexbit/send-react-native",
+  "version": "0.1.0",
+  "description": "Nexbit Send for React Native and Expo apps: send templates with short-lived client tokens from your backend, never an API key. No native modules.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "nexbit",
+    "nexbit-send",
+    "email",
+    "react-native",
+    "expo",
+    "transactional-email"
+  ],
+  "homepage": "https://send.getnexbit.com/docs/mobile/react-native",
+  "peerDependencies": {
+    "react": ">=18"
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.test.json --noEmit",
+    "test": "vitest run",
+    "check": "npm run build && npm run typecheck && npm test && node scripts/pack-check.mjs"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.3",
+    "@types/react-test-renderer": "19.3.1",
+    "react": "19.3.1",
+    "react-test-renderer": "19.3.1",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
+  }
+}

@@ -1,0 +1,75 @@
+# Nexbit Send client libraries: publishing (nexbit-systems/send-sdks). Copied here by ops/ci/send-sdk-release.sh
+# from the monorepo; edit it there (sdks/release/github/release.yml). A tag vX.Y.Z publishes every registry.
+# npm, PyPI and pub.dev use trusted publishing (no tokens): each registry trusts this repository and this file.
+# Maven Central needs the repository secrets MAVEN_CENTRAL_USERNAME, MAVEN_CENTRAL_PASSWORD (a Central Portal
+# user token) and MAVEN_GPG_KEY (the armoured private signing key, no passphrase).
+name: release
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+permissions:
+  contents: read
+concurrency: release
+
+jobs:
+  npm:
+    runs-on: ubuntu-latest
+    permissions: { contents: read, id-token: write }
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with: { node-version: "24", registry-url: "https://registry.npmjs.org", package-manager-cache: false }
+      - run: npm install -g npm@latest
+      - name: "@nexbit/send"
+        working-directory: js
+        run: |
+          npm install --no-audit --no-fund
+          npm run build -w @nexbit/send
+          npm publish -w @nexbit/send --access public
+      - name: "@nexbit/send-react-native"
+        working-directory: mobile/react-native
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build --if-present
+          npm publish --access public
+
+  pypi:
+    runs-on: ubuntu-latest
+    permissions: { contents: read, id-token: write }
+    steps:
+      - uses: actions/checkout@v6
+      - uses: astral-sh/setup-uv@v6
+      - run: uv build -o dist python/nexbit-send
+      - uses: pypa/gh-action-pypi-publish@release/v1
+
+  pub-dev:
+    permissions: { id-token: write }
+    uses: dart-lang/setup-dart/.github/workflows/publish.yml@v1
+    with:
+      working-directory: flutter/nexbit_send
+
+  maven-central:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: "21" }
+      - uses: gradle/actions/setup-gradle@v5
+        with: { gradle-version: "8.14" }
+      - name: Build, sign and upload com.getnexbit:send
+        working-directory: mobile/kotlin
+        env:
+          USERNAME: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          PASSWORD: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+          GPG_KEY: ${{ secrets.MAVEN_GPG_KEY }}
+        run: |
+          gradle test publishAllPublicationsToStagingRepository --no-daemon
+          export GNUPGHOME=$(mktemp -d)
+          printf '%s\n' "$GPG_KEY" | gpg --batch --import
+          cd build/staging
+          find . -name 'maven-metadata.xml*' -delete
+          find com -type f ! -name '*.md5' ! -name '*.sha*' ! -name '*.asc' -exec gpg --batch -ab {} \;
+          zip -qr ../bundle.zip com
+          AUTH=$(printf '%s:%s' "$USERNAME" "$PASSWORD" | base64 -w0)
+          curl -fsS -X POST -H "Authorization: Bearer $AUTH" -F bundle=@../bundle.zip \
+            "https://central.sonatype.com/api/v1/publisher/upload?publishingType=AUTOMATIC&name=com.getnexbit:send:${GITHUB_REF_NAME#v}"

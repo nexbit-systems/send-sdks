@@ -1,0 +1,19 @@
+name: nexbit_send
+description: "The official Dart client for Nexbit Send: send email, manage domains, templates, audiences, broadcasts, suppressions, webhooks and inbound mail, and verify webhook signatures. For servers (Dart Frog, Shelf, Cloud Functions), never for apps."
+version: 0.1.0
+homepage: https://send.getnexbit.com/docs/sdks/dart
+repository: https://send.getnexbit.com/docs/sdks/dart
+topics: [email, email-api, transactional-email, webhooks]
+# Publishing to pub.dev is an owner step (docs/runbooks/sdk-release.md).
+
+environment:
+  sdk: ^3.11.5
+
+# Exact versions; both BSD-3-Clause, maintained by the Dart team.
+dependencies:
+  crypto: ^3.0.8
+  http: ^1.6.0
+
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.26.0

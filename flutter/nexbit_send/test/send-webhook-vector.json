@@ -1,0 +1,8 @@
+{
+  "comment": "Made with pkg/whsig.Sign. Every Send SDK checks its webhook helper against this.",
+  "secret": "whsec_testsecret0000000000000000000000000000000000000000",
+  "old_secret": "whsec_oldsecret11111111111111111111111111111111111111111",
+  "timestamp": 1764439445,
+  "body": "{\"id\":\"evt_01jd8x6x6p3v1k4m7q9r2s5t8w\",\"type\":\"message.delivered\",\"created_at\":\"2026-11-29T18:04:05.123Z\",\"data\":{\"message_id\":\"msg_01jd8x6x6p3v1k4m7q9r2s5t8w\",\"recipient\":\"ada@acme.test\"}}",
+  "header": "t=1764439445,v1=a0923649171b6acc5e2e2285d5cb6f16edce68745bea7753fc125e204974e27d,v1=cafbeaf7da76fb06230ac37003335a5911ef6fae55466b42b660ccb8bbe4af7e"
+}

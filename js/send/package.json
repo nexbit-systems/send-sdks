@@ -1,0 +1,49 @@
+{
+  "name": "@nexbit/send",
+  "version": "0.1.0",
+  "description": "The official Nexbit Send client: send email, manage domains, templates, audiences, broadcasts, suppressions, webhooks and inbound mail, and verify webhook signatures.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/cjs/index.js",
+  "module": "./dist/esm/index.js",
+  "types": "./dist/esm/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/esm/index.d.ts",
+        "default": "./dist/esm/index.js"
+      },
+      "require": {
+        "types": "./dist/cjs/index.d.ts",
+        "default": "./dist/cjs/index.js"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "nexbit-send": "./dist/esm/cli.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "nexbit",
+    "nexbit-send",
+    "email",
+    "email-api",
+    "transactional-email",
+    "smtp",
+    "webhooks"
+  ],
+  "homepage": "https://send.getnexbit.com/docs/sdks/node",
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.json && tsc -p tsconfig.cjs.json && node scripts/cjs-marker.mjs && chmod +x dist/esm/cli.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  }
+}
